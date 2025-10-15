@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TecnoGestor - Gerenciamento Técnico Online</title>
+    <!-- Link para o arquivo CSS de estilos (será gerado em seguida) -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Importação do Tailwind CSS (usado como base no script.js) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50">
+
+    <!-- Cabeçalho Principal -->
+    <header class="text-center py-6 bg-indigo-700 text-white shadow-lg">
+        <h1 class="text-4xl font-bold">TecnoGestor <span class="text-sm bg-green-500 px-2 py-0.5 rounded-full align-top">ONLINE</span></h1>
+        <p class="text-lg mt-1">Assistente de Gerenciamento Técnico</p>
+    </header>
+
+    <!-- Área de Notificação (Simulação de Confirmação e Alertas) -->
+    <div id="notification-area" class="fixed top-4 right-4 z-50 w-full max-w-sm">
+        <!-- Notificações aparecerão aqui -->
+    </div>
+    
+    <!-- Status de Conexão -->
+    <div class="text-center py-2 bg-indigo-100 border-b border-indigo-200">
+        <p class="text-sm text-gray-700">Status da Conexão: <span id="connection-status" class="font-semibold text-red-500">Conectando...</span></p>
+    </div>
+
+    <!-- Container Principal do Painel -->
+    <main class="p-4 md:p-8 max-w-7xl mx-auto">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Coluna 1: Agenda de Visitas (Foco em agendamento e status) -->
+            <div class="card bg-white p-6 rounded-xl border border-indigo-100 lg:col-span-2 shadow-md">
+                <h2 class="text-2xl font-semibold mb-4 text-indigo-600 border-b pb-2">🧭 1. Agenda de Visitas</h2>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Formulário de Agendamento -->
+                    <div class="bg-indigo-50 p-4 rounded-lg">
+                        <h3 class="font-semibold text-lg mb-3 text-indigo-700">Novo Agendamento</h3>
+                        <form id="visit-form" class="space-y-3">
+                            <input type="text" id="visit-company" placeholder="Nome da Empresa (Obrigatório)" required class="input-field">
+                            <input type="text" id="visit-tax-id" placeholder="CNPJ/CPF" class="input-field">
+                            <input type="text" id="visit-tech" placeholder="Técnico Responsável (Obrigatório)" required class="input-field">
+                            <input type="date" id="visit-date" required class="input-field">
+                            <input type="time" id="visit-time" required class="input-field">
+                            <input type="text" id="visit-location" placeholder="Local" class="input-field">
+                            <textarea type="text" id="visit-description" placeholder="Descrição da Visita" rows="2" class="input-field"></textarea>
+                            <button type="submit" class="btn btn-primary">Agendar Visita e Adicionar Lembrete</button>
+                        </form>
+                    </div>
+
+                    <!-- Lista de Visitas Pendentes -->
+                    <div class="bg-white p-4 rounded-lg border border-indigo-200">
+                        <h3 class="font-semibold text-lg mb-3 text-indigo-700">Próximas Visitas Pendentes</h3>
+                        <div id="visits-list" class="space-y-2 max-h-60 overflow-y-auto">
+                            <p class="text-gray-500 italic">Sincronizando dados...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filtro de Técnico -->
+                <div class="mt-6 border-t pt-4">
+                    <h3 class="font-semibold text-xl mb-3 text-indigo-700">Consulta Rápida de Visitas</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <select id="visit-filter-tech" onchange="filterVisitsByTech(this.value)" class="input-field w-full md:w-auto">
+                            <option value="">Filtrar por Técnico</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna 2: Vencimento de Programas -->
+            <div class="card bg-white p-6 rounded-xl border border-green-100 shadow-md">
+                <h2 class="text-2xl font-semibold mb-4 text-green-600 border-b pb-2">🛡️ 2. Vencimento de Programas</h2>
+
+                <div class="bg-green-50 p-4 rounded-lg mb-4">
+                    <h3 class="font-semibold text-lg mb-3 text-green-700">Cadastrar Programa/Licença</h3>
+                    <form id="expiry-form" class="space-y-3">
+                        <input type="text" id="prog-name" placeholder="Nome do Programa" required class="input-field border-green-200">
+                        <input type="text" id="prog-company" placeholder="Empresa (Obrigatório)" required class="input-field border-green-200">
+                        <input type="text" id="prog-tax-id" placeholder="CNPJ/CPF" class="input-field border-green-200">
+                        <label for="prog-expiry" class="text-sm text-gray-600 block">Data de Vencimento:</label>
+                        <input type="date" id="prog-expiry" required class="input-field border-green-200">
+                        <button type="submit" class="btn bg-green-600 text-white hover:bg-green-700">Registrar Vencimento</button>
+                    </form>
+                </div>
+
+                <!-- Busca Rápida de Programa por Empresa -->
+                <div class="bg-yellow-50 p-4 rounded-lg mb-4">
+                    <h3 class="font-semibold text-lg mb-3 text-yellow-800">🔍 Busca Rápida por Empresa</h3>
+                    <input type="text" id="search-company-input" placeholder="Buscar Nome/CNPJ/CPF" class="input-field border-yellow-200 mb-2">
+                    <button onclick="searchProgramByCompany()" class="btn bg-yellow-600 text-white hover:bg-yellow-700">
+                        Consultar Status
+                    </button>
+                    <div id="search-results" class="mt-3 space-y-2 text-sm max-h-40 overflow-y-auto">
+                        <p class="text-gray-500 italic">Resultados da busca aparecerão aqui.</p>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <h3 class="font-semibold text-lg mb-3 text-green-700">Status dos Programas</h3>
+                    <div id="expiry-status-list" class="space-y-2 max-h-48 overflow-y-auto">
+                        <p class="text-gray-500 italic">Verifique os vencimentos após sincronizar.</p>
+                    </div>
+                    <!-- Alertas Rápido -->
+                    <button onclick="checkExpiry(true)" class="btn bg-yellow-500 text-white hover:bg-yellow-600 mt-3">Verificar Alertas (7 Dias)</button>
+                </div>
+            </div>
+
+            <!-- Coluna 3: Controle de Documentos Técnicos -->
+            <div class="card bg-white p-6 rounded-xl border border-blue-100 shadow-md">
+                <h2 class="text-2xl font-semibold mb-4 text-blue-600 border-b pb-2">💻 3. Controle de Documentos Técnicos</h2>
+
+                <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                    <h3 class="font-semibold text-lg mb-3 text-blue-700">Registrar Documento e Status</h3>
+                    <form id="produced-form" class="space-y-3">
+                        <input type="text" id="produced-program-name" placeholder="Nome Doc (PGR, LTCAT, etc.)" required class="input-field border-blue-200">
+                        <input type="text" id="produced-company" placeholder="Empresa (Obrigatório)" required class="input-field border-blue-200">
+                        <input type="text" id="produced-tax-id" placeholder="CNPJ/CPF" class="input-field border-blue-200">
+                        <input type="text" id="produced-tech" placeholder="Técnico Responsável" required class="input-field border-blue-200">
+                        <label for="produced-date" class="text-sm text-gray-600 block">Data do Último Status:</label>
+                        <input type="date" id="produced-date" required class="input-field border-blue-200">
+                        
+                        <!-- NOVOS STATUS BASEADOS NO SEU FLUXO -->
+                        <select id="produced-status" class="input-field border-blue-200">
+                            <option value="EM ELABORAÇÃO">EM ELABORAÇÃO</option>
+                            <option value="EM ANÁLISE INTERNA">EM ANÁLISE INTERNA</option>
+                            <option value="AGUARDANDO CLIENTE">AGUARDANDO CLIENTE</option>
+                            <option value="PENDENTE (INFO EXTERNA)">PENDENTE (INFO EXTERNA)</option>
+                            <option value="PENDENTE (NEGOCIAÇÃO)">PENDENTE (NEGOCIAÇÃO)</option>
+                            <option value="CONCLUÍDO">CONCLUÍDO</option>
+                        </select>
+                        <button type="submit" class="btn bg-blue-600 text-white hover:bg-blue-700">Registrar/Atualizar Documento</button>
+                    </form>
+                </div>
+
+                <div class="mt-4">
+                    <h3 class="font-semibold text-lg mb-3 text-blue-700">Documentos em Andamento</h3>
+                    <div id="productivity-summary" class="mt-3 text-sm space-y-2 max-h-48 overflow-y-auto">
+                        <p class="text-gray-500 italic">Sincronizando dados...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção de Relatório e Resumo Diário (HUB de Relatórios) -->
+        <div class="card bg-white p-6 rounded-xl mt-6 border border-gray-300 shadow-md">
+            <h2 class="text-2xl font-semibold mb-4 text-gray-700 border-b pb-2">📋 Relatórios e Resumo Diário (Centralizado)</h2>
+
+            <div class="space-y-6">
+                <!-- 0. Resumo Automático Diário -->
+                <div class="border-b pb-4">
+                    <h3 class="font-semibold text-lg text-gray-700 mb-2">Resumo Automático</h3>
+                    <button onclick="prepareAndPrintReport('DailySummary')" class="btn bg-gray-700 text-white hover:bg-gray-800 w-full md:w-auto">
+                        Gerar PDF (Resumo Diário)
+                    </button>
+                </div>
+
+                <!-- 1. Relatórios de Visitas (Geral) -->
+                <div class="border-b pb-4">
+                    <h3 class="font-semibold text-lg text-indigo-700 mb-2">1. Relatórios de Visitas</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="prepareAndPrintReport('VisitDaily')" class="btn-sm bg-purple-500 text-white hover:bg-purple-600">PDF Diário</button>
+                        <button onclick="prepareAndPrintReport('VisitWeekly')" class="btn-sm bg-purple-500 text-white hover:bg-purple-600">PDF Semanal</button>
+                        <button onclick="prepareAndPrintReport('VisitMonthly')" class="btn-sm bg-purple-500 text-white hover:bg-purple-600">PDF Mensal</button>
+                    </div>
+                </div>
+
+                <!-- 2. Relatórios de Vencimento de Programas -->
+                <div class="border-b pb-4">
+                    <h3 class="font-semibold text-lg text-green-700 mb-2">2. Relatórios de Vencimento de Programas</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="prepareAndPrintReport('ExpiryWeekly')" class="btn-sm bg-pink-500 text-white hover:bg-pink-600">PDF Semanal</button>
+                        <button onclick="prepareAndPrintReport('ExpiryMonthly')" class="btn-sm bg-pink-500 text-white hover:bg-pink-600">PDF Mensal</button>
+                    </div>
+                </div>
+
+                <!-- 3. Relatórios de Produtividade/Documentos -->
+                <div>
+                    <h3 class="font-semibold text-lg text-blue-700 mb-2">3. Relatórios de Controle de Documentos</h3>
+                    <div class="flex flex-wrap gap-3">
+                        <button onclick="prepareAndPrintReport('ControlWeekly')" class="btn-sm bg-orange-500 text-white hover:bg-orange-600">PDF Semanal</button>
+                        <button onclick="prepareAndPrintReport('ControlMonthly')" class="btn-sm bg-orange-500 text-white hover:bg-orange-600">PDF Mensal</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Área de Output do Relatório (Mantida para cópia simples e texto) -->
+            <div id="report-output-container" class="mt-8 hidden">
+                <h3 class="font-semibold text-lg mb-2 text-gray-700">Conteúdo do Relatório (Cópia de Texto) - <span id="report-title"></span></h3>
+                <div id="report-content" class="report-output p-4 rounded-lg text-sm">
+                    <!-- Conteúdo do relatório/resumo aqui (versão texto) -->
+                </div>
+                <button onclick="copyToClipboard('report-content')" class="btn bg-emerald-500 text-white hover:bg-emerald-600 mt-2">
+                    Copiar para Área de Transferência (Exportar Texto)
+                </button>
+                <p class="text-xs mt-1 text-gray-500">Relatório salvo simulado em C:\Departamento_Técnico\Relatórios\.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ÁREA OCULTA PARA GERAÇÃO DO PDF/IMPRESSÃO -->
+    <div id="printable-report" style="display: none;">
+        <div id="printable-report-content">
+            <!-- O conteúdo HTML formatado para PDF será inserido aqui -->
+        </div>
+    </div>
+
+    <!-- Script principal (será gerado em seguida) -->
+    <script type="module" src="script.js"></script>
+</body>
+</html>
